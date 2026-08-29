@@ -59,6 +59,7 @@ var signalCaps *event.RoomFeatures
 var signalCapsNoteToSelf *event.RoomFeatures
 var signalCapsDM *event.RoomFeatures
 var signalCapsPNIDM *event.RoomFeatures
+var signalCapsStories *event.RoomFeatures
 var initCapsOnce sync.Once
 
 func initCaps() {
@@ -223,10 +224,32 @@ func initCaps() {
 	signalCapsNoteToSelf.EditMaxAge = nil
 	signalCapsNoteToSelf.DeleteMaxAge = nil
 	signalCapsNoteToSelf.ID = capID() + "+note_to_self"
+
+	signalCapsStories = ptr.Clone(signalCaps)
+	signalCapsStories.ID = capID() + "+stories"
+	signalCapsStories.MemberActions = nil
+	signalCapsStories.State = nil
+	signalCapsStories.Edit = event.CapLevelUnsupported
+	signalCapsStories.EditMaxCount = 0
+	signalCapsStories.EditMaxAge = nil
+	signalCapsStories.Delete = event.CapLevelUnsupported
+	signalCapsStories.DeleteMaxAge = nil
+	signalCapsStories.DisappearingTimer = nil
+	signalCapsStories.TypingNotifications = false
+	signalCapsStories.ReadReceipts = false
+	signalCapsStories.DeleteChat = false
+	signalCapsStories.MessageRequest = nil
+	signalCapsStories.Poll = event.CapLevelUnsupported
+	signalCapsStories.PollEnd = event.CapLevelUnsupported
+	signalCapsStories.PollMaxOptions = 0
+	signalCapsStories.PollOptionMaxLength = 0
+	signalCapsStories.LocationMessage = event.CapLevelUnsupported
 }
 
 func (s *SignalClient) GetCapabilities(ctx context.Context, portal *bridgev2.Portal) *event.RoomFeatures {
-	if portal.Receiver == s.UserLogin.ID && portal.ID == networkid.PortalID(s.UserLogin.ID) {
+	if signalid.IsStoriesPortal(portal.ID) {
+		return signalCapsStories
+	} else if portal.Receiver == s.UserLogin.ID && portal.ID == networkid.PortalID(s.UserLogin.ID) {
 		return signalCapsNoteToSelf
 	} else if portal.RoomType == database.RoomTypeDM {
 		userID, _, _ := signalid.ParsePortalID(portal.ID)
