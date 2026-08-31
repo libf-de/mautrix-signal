@@ -106,6 +106,8 @@ func initCaps() {
 					"video/mp4":  event.CapLevelFullySupported,
 					"video/ogg":  event.CapLevelFullySupported,
 					"video/webm": event.CapLevelFullySupported,
+					// Signal clients don't play quicktime, so it's converted to mp4 before sending
+					"video/quicktime": supportedIfFFmpeg(),
 				},
 				ViewLimitedTypes: []*event.BeeperViewLimitedMedia{{Type: "count", Count: 1}},
 				MaxSize:          MaxFileSize,
